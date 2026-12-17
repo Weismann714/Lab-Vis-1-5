@@ -1,0 +1,51 @@
+<Window x:Class="SortingComparison.View.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Сравнение сортировок" Width="870" Height="685" MinWidth="720" MinHeight="540"
+        Background="#F6F7F3" FontFamily="Segoe UI" FontSize="14">
+    <Window.Resources>
+        <Style TargetType="Button"><Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Margin" Value="0,0,8,0"/></Style>
+        <Style TargetType="ComboBox"><Setter Property="MinWidth" Value="60"/>
+            <Setter Property="Margin" Value="4,0,14,0"/></Style>
+    </Window.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+            <TextBlock Text="Сравнение сортировок" FontSize="30" Foreground="#254435" Margin="0,0,0,16"/>
+            <WrapPanel IsEnabled="{Binding CanConfigure}" Margin="0,0,0,10">
+                <TextBlock Text="Размер массива" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding ArraySize, UpdateSourceTrigger=PropertyChanged}" Width="85" Padding="5,4" Margin="8,0"/>
+                <Button Content="Сгенерировать" Command="{Binding GenerateCommand}"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding Preview}" TextWrapping="Wrap" Margin="0,0,0,18"/>
+            <WrapPanel IsEnabled="{Binding CanConfigure}" Margin="0,0,0,16">
+                <TextBlock Text="Режим" VerticalAlignment="Center"/>
+                <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}"/>
+                <TextBlock Text="Лимит потоков" VerticalAlignment="Center"/>
+                <ComboBox ItemsSource="{Binding Limits}" SelectedItem="{Binding Workers}"/>
+                <CheckBox Content="Общий массив" IsChecked="{Binding Shared}" VerticalAlignment="Center"/>
+            </WrapPanel>
+            <WrapPanel Margin="0,0,0,12">
+                <Button Content="Запустить все" Command="{Binding RunAllCommand}"/>
+                <Button Content="Отменить всё" Command="{Binding CancelCommand}"/>
+            </WrapPanel>
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate><DataTemplate>
+                    <Border Background="White" Padding="12" Margin="0,2" BorderBrush="#D4DAD3" BorderThickness="1">
+                        <Grid><Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Margin="4,0,14,0">
+                                <TextBlock Text="{Binding Result}" TextWrapping="Wrap"/>
+                                <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="100" Height="5" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="Запустить" Command="{Binding StartCommand}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,14,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

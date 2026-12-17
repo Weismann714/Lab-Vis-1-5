@@ -1,0 +1,51 @@
+@page "/films/add"
+@page "/films/edit/{Id:int}"
+@inject IFilmService Service
+@inject NavigationManager Navigation
+
+<PageTitle>@Heading</PageTitle>
+<a href="/films">← В каталог</a>
+<h1>@Heading</h1>
+@if (model is null)
+{
+    <p>Фильм удалён или не существует.</p>
+}
+else
+{
+    <EditForm Model="model" OnValidSubmit="Save" @key="model" FormName="film">
+        <DataAnnotationsValidator />
+        <label for="title">Название</label>
+        <InputText id="title" @bind-Value="model.Title" />
+        <ValidationMessage For="() => model.Title" />
+        <label for="director">Режиссёр</label>
+        <InputText id="director" @bind-Value="model.Director" />
+        <ValidationMessage For="() => model.Director" />
+        <label for="year">Год выхода</label>
+        <InputNumber id="year" @bind-Value="model.Year" />
+        <ValidationMessage For="() => model.Year" />
+        <label for="rating">Рейтинг от 1 до 10</label>
+        <InputNumber id="rating" @bind-Value="model.Rating" />
+        <ValidationMessage For="() => model.Rating" />
+        <div class="buttons"><button class="primary">Сохранить</button>
+            <a href="/films">Отмена</a></div>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    private Film? model;
+    private string Heading => Id.HasValue ? "Редактирование фильма" : "Новый фильм";
+
+    protected override void OnParametersSet() =>
+        model = Id.HasValue ? Service.Find(Id.Value) : new Film();
+
+    private void Save()
+    {
+        if (model is null) return;
+        model.Title = model.Title.Trim();
+        model.Director = model.Director.Trim();
+        if (!Id.HasValue) Service.Add(model);
+        else if (!Service.Update(model)) { model = null; return; }
+        Navigation.NavigateTo("/films");
+    }
+}

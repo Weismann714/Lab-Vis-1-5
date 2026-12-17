@@ -1,0 +1,14 @@
+<tr>
+    <td><a class="film" href="/films/@Item.Id">@Item.Title</a></td>
+    <td>@Item.Director</td><td>@Item.Year</td><td>@Item.Rating / 10</td>
+    <td class="actions">
+        <a href="/films/edit/@Item.Id" aria-label="Изменить @Item.Title">Изменить</a>
+        <button class="link" aria-label="Удалить @Item.Title"
+                @onclick="() => OnDelete.InvokeAsync(Item.Id)">Удалить</button>
+    </td>
+</tr>
+
+@code {
+    [Parameter, EditorRequired] public Film Item { get; set; } = default!;
+    [Parameter] public EventCallback<int> OnDelete { get; set; }
+}

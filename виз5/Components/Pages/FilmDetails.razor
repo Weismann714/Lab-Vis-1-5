@@ -1,0 +1,19 @@
+@page "/films/{Id:int}"
+@inject IFilmService Service
+
+<PageTitle>Карточка фильма</PageTitle>
+<a href="/films">← В каталог</a>
+@if (film is null) { <h1>Фильм не найден</h1> }
+else
+{
+    <h1>@film.Title</h1>
+    <dl><dt>Режиссёр</dt><dd>@film.Director</dd>
+        <dt>Год выхода</dt><dd>@film.Year</dd>
+        <dt>Рейтинг</dt><dd>@film.Rating / 10</dd></dl>
+    <a class="primary" href="/films/edit/@Id">Редактировать</a>
+}
+@code {
+    [Parameter] public int Id { get; set; }
+    private Film? film;
+    protected override void OnParametersSet() => film = Service.Find(Id);
+}

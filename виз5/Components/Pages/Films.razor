@@ -1,0 +1,77 @@
+@page "/"
+@page "/films"
+@using System.Collections.Specialized
+@implements IDisposable
+@inject IFilmService Service
+
+<PageTitle>Каталог фильмов</PageTitle>
+<div class="headline"><h1>Каталог фильмов</h1>
+    <a class="primary" href="/films/add">Добавить фильм</a>
+</div>
+<label for="search">Поиск по названию или режиссёру</label>
+<input id="search" type="search" placeholder="Например, Солярис"
+       @bind="query" @bind:event="oninput" />
+<div class="scroll"><table>
+    <thead><tr>
+        @foreach (var column in columns)
+        {
+            <th aria-sort="@(sort == column ? (descending ? "descending" : "ascending") : "none")">
+                <button @onclick="() => SortBy(column)">@column @(sort == column ? (descending ? "↓" : "↑") : "")</button>
+            </th>
+        }
+        <th>Действия</th>
+    </tr></thead>
+    <tbody>
+        @foreach (var film in Visible())
+        {
+            <FilmRow @key="film.Id" Item="film" OnDelete="Delete" />
+        }
+    </tbody>
+</table></div>
+@if (!Visible().Any()) { <p>Фильмов не найдено.</p> }
+
+@code {
+    private readonly string[] columns = ["Название", "Режиссёр", "Год", "Рейтинг"];
+    private Film[] films = [];
+    private string query = "", sort = "Название";
+    private bool descending;
+
+    protected override void OnInitialized()
+    {
+        Service.Changed += OnChanged;
+        films = Service.Snapshot();
+    }
+
+    private IEnumerable<Film> Visible()
+    {
+        var search = query.Trim();
+        var rows = films.Where(f => f.Title.Contains(search, StringComparison.OrdinalIgnoreCase)
+                                 || f.Director.Contains(search, StringComparison.OrdinalIgnoreCase));
+        Func<Film, object> key = sort switch
+        {
+            "Режиссёр" => f => f.Director, "Год" => f => f.Year,
+            "Рейтинг" => f => f.Rating, _ => f => f.Title
+        };
+        return descending ? rows.OrderByDescending(key) : rows.OrderBy(key);
+    }
+
+    private void SortBy(string column)
+    {
+        descending = sort == column && !descending;
+        sort = column;
+    }
+
+    private void Delete(int id) => Service.Delete(id);
+
+    private void OnChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await Task.Yield();
+            films = Service.Snapshot();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose() => Service.Changed -= OnChanged;
+}
